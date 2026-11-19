@@ -119,6 +119,11 @@
 "Areas in R^2" = ["28A"]
 "Zeta function" = ["11M"]
 "Basic number theory" = ["11A", "11N"]
+# Complex analysis (set.mm's derivative, power-series and log sections cover C, not just R)
+"Derivatives of functions of one complex or real variable" = ["26A", "30A"]
+"Power series" = ["40A", "30B"]
+"The natural logarithm on complex numbers" = ["33B", "30A"]
+"The Fundamental Theorem of Algebra" = ["12D", "30C"]
 
 # ---- Other parts
 "SURREAL NUMBERS" = ["12J", "03E"]
@@ -147,6 +152,8 @@
 "Mathbox for Thierry Arnoux > Topology" = ["54A"]
 "Uniform Stuctures and Spaces" = ["54E"]
 "Topology and algebraic structures" = ["54H", "12J"]
+"Spectrum of a ring" = ["14A", "13A"]
+"Topological Manifolds" = ["57N"]
 "Abstract measure" = ["28A"]
 "Mathbox for Thierry Arnoux > Integration" = ["28A"]
 "Sequences defined by strong recursion" = ["11B"]

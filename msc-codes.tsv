@@ -99,6 +99,7 @@
 13F	Arithmetic rings and other special commutative rings
 13G	Integral domains
 13J	Topological rings and modules
+14A	Foundations of algebraic geometry
 15A	Basic linear algebra
 16B	General and miscellaneous (associative rings)
 16D	Modules, bimodules and ideals in associative algebras
@@ -128,6 +129,9 @@
 28A25	Integration with respect to measures and other set functions
 28A35	Measures and integrals in product spaces
 28A75	Length, area, volume, other geometric measure theory
+30A	General properties of functions of one complex variable
+30B	Series expansions of functions of one complex variable
+30C	Geometric function theory
 33B	Elementary classical functions
 39A	Difference equations
 39B	Functional equations and inequalities
@@ -153,6 +157,7 @@
 55P	Homotopy theory
 55Q	Homotopy groups
 57M	Low-dimensional topology (incl. covering spaces)
+57N	Topological manifolds
 60A	Foundations of probability theory
 60A05	Axioms; other general questions in probability
 60A10	Probabilistic measure theory
