@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "ref": "3f271aac00841cabae13940d753ef96671bc7c48",
+  "interval": "month-start-utc",
+  "snapshots": [
+    {
+      "date": "2026-01-01",
+      "commit": "cad4c6b1069b00ff7742b1bdc52314643ff3519e",
+      "sourceDate": "2025-12-31T11:18:42+01:00",
+      "file": "2026-01.json",
+      "stats": {
+        "p": 46806,
+        "a": 2959,
+        "defs": 1413
+      }
+    },
+    {
+      "date": "2026-02-01",
+      "commit": "19383608fde6db4e0bf0aaf1505386f34c370776",
+      "sourceDate": "2026-01-31T13:22:33+01:00",
+      "file": "2026-02.json",
+      "stats": {
+        "p": 46875,
+        "a": 2962,
+        "defs": 1414
+      }
+    },
+    {
+      "date": "2026-03-01",
+      "commit": "97352dedc5c55c8700fd22779536cb05baa65860",
+      "sourceDate": "2026-02-27T22:01:33-08:00",
+      "file": "2026-03.json",
+      "stats": {
+        "p": 47100,
+        "a": 2987,
+        "defs": 1427
+      }
+    },
+    {
+      "date": "2026-04-01",
+      "commit": "bdff3ab97e3fc72157e4833e870138400e40f1cb",
+      "sourceDate": "2026-03-31T13:07:14+02:00",
+      "file": "2026-04.json",
+      "stats": {
+        "p": 47174,
+        "a": 2987,
+        "defs": 1427
+      }
+    },
+    {
+      "date": "2026-05-01",
+      "commit": "4cdf7b4b49f684f3d9e18e3596c7fb3fca92cfe0",
+      "sourceDate": "2026-04-30T09:37:24+02:00",
+      "file": "2026-05.json",
+      "stats": {
+        "p": 47310,
+        "a": 2990,
+        "defs": 1428
+      }
+    },
+    {
+      "date": "2026-06-01",
+      "commit": "e1934621772eaef1b2d09ffe213d743b1da9f614",
+      "sourceDate": "2026-05-28T16:57:20-07:00",
+      "file": "2026-06.json",
+      "stats": {
+        "p": 47312,
+        "a": 2990,
+        "defs": 1428
+      }
+    },
+    {
+      "date": "2026-07-01",
+      "commit": "4af5959c14746180258b6390ac482c2b49616119",
+      "sourceDate": "2026-06-28T02:20:48+02:00",
+      "file": "2026-07.json",
+      "stats": {
+        "p": 47435,
+        "a": 2996,
+        "defs": 1431
+      }
+    },
+    {
+      "date": "2026-08-01",
+      "commit": "82830c78861b96e906d9868c30c35dbd98be5db5",
+      "sourceDate": "2026-07-30T23:35:04+02:00",
+      "file": "2026-08.json",
+      "stats": {
+        "p": 47588,
+        "a": 3000,
+        "defs": 1433
+      }
+    },
+    {
+      "date": "2026-09-01",
+      "commit": "535b75bc693eb261523538c65e1aed3ecaa1d7bf",
+      "sourceDate": "2026-08-31T07:25:40-07:00",
+      "file": "2026-09.json",
+      "stats": {
+        "p": 47795,
+        "a": 3010,
+        "defs": 1438
+      }
+    },
+    {
+      "date": "2026-10-01",
+      "commit": "2a9bc05d01be178ffc0eadc72b7212ed371fdd09",
+      "sourceDate": "2026-09-30T17:59:17+02:00",
+      "file": "2026-10.json",
+      "stats": {
+        "p": 47889,
+        "a": 3070,
+        "defs": 1468
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "9266f0ec7b00072c5aeec1d4ceaf40c4356e09f6",
+      "sourceDate": "2026-10-31T16:40:29+01:00",
+      "file": "2026-11.json",
+      "stats": {
+        "p": 48185,
+        "a": 3082,
+        "defs": 1474
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "commit": "a536a90b1dbbbf209fd39b3dc1d0efce51ca9d19",
+      "sourceDate": "2026-12-01T00:49:10+01:00",
+      "file": "2026-12.json",
+      "stats": {
+        "p": 48491,
+        "a": 3088,
+        "defs": 1477
+      }
+    }
+  ]
+}

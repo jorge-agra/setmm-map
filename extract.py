@@ -13,14 +13,22 @@ def level_of(line):
     p = m.group(1)
     return LEVELS.get("#" if p == "##" else p)
 
-def main(src, out, commit, defs_out=None):
+def main(src, out, commit, defs_out=None, catalog=None):
     here = Path(__file__).resolve().parent
-    mm100 = parse_mm100(Path(src).with_name("mm_100.html"))
+    mm100 = parse_mm100(Path(catalog) if catalog else Path(src).with_name("mm_100.html"))
+    if catalog:
+        # A fixed catalog supplies consistent titles; old links preserve renamed proofs.
+        for number, (title, labels) in parse_mm100(Path(src).with_name("mm_100.html")).items():
+            if number in mm100:
+                title, current = mm100[number]
+                labels = list(dict.fromkeys(current + labels))
+            mm100[number] = (title, labels)
     hand = load_hand(here / "mm100-extra.toml")
     highlights = load_hand(here / "highlights.toml")
     wanted = ({l for _, labs in mm100.values() for l in labs} | {h["label"] for h in hand}
               | {h["label"] for h in highlights})
     thms = {}                       # label -> [header line, statement, comment, tag n]
+    statements = {}                  # all assertion labels, for historical differences
     TAG = re.compile(r"Metamath 100 proof #(\d+)")
     lines = Path(src).read_text(encoding="utf-8").split("\n")
     root = {"name": "set.mm", "level": 0, "children": [], "p": 0, "a": 0, "line": 1}
@@ -69,6 +77,7 @@ def main(src, out, commit, defs_out=None):
                     cur[1].append(t)
             elif t in ("$p", "$a"):
                 stack[-1][t[1]] += 1
+                statements[prev] = {"kind": t[1], "line": stack[-1]["line"]}
                 if t == "$a" and prev and prev.startswith("df-"):
                     cur = (prev, [])
                 elif t == "$p" and (prev in wanted or TAG.search(last_comment)):
@@ -87,6 +96,22 @@ def main(src, out, commit, defs_out=None):
                                       "line": nd["line"], "p": nd["p"], "a": nd["a"]})
             nd["p"] = nd["a"] = 0
     tidy(root)
+    def identify(nd, path, component=None):
+        path = path + [component or nd["name"]]
+        nd["id"] = json.dumps(path, ensure_ascii=False, separators=(",", ":"))
+        seen = {}
+        for child in nd.get("children", []):
+            name = child["name"]
+            seen[name] = seen.get(name, 0) + 1
+            identify(child, path, name if seen[name] == 1 else f"{name} [{seen[name]}]")
+    identify(root, [])
+    # (intro) leaves share their parent's header line and hold its assertions.
+    leaf_ids = {}
+    def index_leaves(nd):
+        if "children" not in nd: leaf_ids[nd["line"]] = nd["id"]
+        for child in nd.get("children", []): index_leaves(child)
+    index_leaves(root)
+    for statement in statements.values(): statement["section"] = leaf_ids[statement.pop("line")]
     root["commit"] = commit
     Path(out).write_text("window.SETMM = " + json.dumps(root, separators=(",", ":")) + ";\n")
     defs_out = defs_out or str(Path(out).with_name("defs.js"))
@@ -98,6 +123,7 @@ def main(src, out, commit, defs_out=None):
         by_label = {}
     build_mm100(mm100, hand, thms, sec_codes, by_label, Path(out).with_name("mm100.js"))
     build_highlights(highlights, thms, sec_codes, by_label, Path(out).with_name("highlights.js"))
+    return statements
 
 
 # ---------------------------------------------------------- Metamath 100 theorems
