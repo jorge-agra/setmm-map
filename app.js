@@ -48,7 +48,8 @@ function listUnder(L, node) {
 }
 const activeLists = () => LISTS.filter(L => L.on);
 
-const state = { hier: "setmm", view: "pack", depth: 2, metric: "all", focus: full, panel: null, sel: null,
+// people: the Contributors heatmap, shown over the set.mm hierarchy (so months apply to it).
+const state = { people: false, cell: null, peopleSort: null, hier: "setmm", view: "pack", depth: 2, metric: "all", focus: full, panel: null, sel: null,
                 saved: { setmm: full, msc: TREES.msc } };
 const LEVEL = () => LEVELS[state.hier];
 
@@ -175,8 +176,12 @@ function jumpTo(hier, leaf) {
   render(true); openPanel(leaf); highlight();
 }
 function openPanel(node) {
-  state.panel = node;
-  d3.select("#p-filter").property("value", "");
+  state.panel = node; state.cell = null;
+  showPanel();
+}
+function showPanel() {
+  d3.select("#p-filter").property("value", "")
+    .attr("placeholder", state.cell ? "Filter by section title…" : "Filter by label, statement or comment…");
   fillPanel();
   const a = d3.select("#panel");
   if (!a.classed("open")) {
@@ -185,11 +190,12 @@ function openPanel(node) {
   }
 }
 function closePanel() {
-  state.panel = null; state.sel = null;
+  state.panel = null; state.sel = null; state.cell = null; markCell();
   d3.select("#panel").classed("open", false); highlight();
   if (reducedMotion.matches) queueMicrotask(() => render(false));
 }
 function fillPanel() {
+  if (state.cell) { fillCell(); return; }
   const node = state.panel; if (!node) return;
   const q = d3.select("#p-filter").property("value").trim().toLowerCase();
   const groups = defsUnder(node).map(g => ({ leaf: g.leaf,
@@ -281,7 +287,7 @@ function syncPanel() {
 }
 d3.select("#panel .close").on("click", closePanel);
 d3.select("#p-filter").on("input", fillPanel);
-d3.select("#panel").on("transitionend", ev => { if (ev.propertyName === "width") render(false); });
+d3.select("#panel").on("transitionend", ev => { if (ev.propertyName === "width" && !state.people) render(false); });
 
 function crumbs() {
   const el = d3.select("#crumbs").html("");
@@ -309,6 +315,7 @@ function motion(selection) {
   return frameDuration ? selection.transition("layout").duration(frameDuration).ease(d3.easeCubicInOut) : selection;
 }
 function render(animate) {
+  if (state.people) { renderPeople(); return; }
   depthOptions(); crumbs(); hideTip();
   if (animate) syncPanel();
   const { width, height } = svg.node().getBoundingClientRect();
@@ -441,10 +448,119 @@ function wrap(text, w, maxLines) {
   return lines;
 }
 
+// ---- Contributors: mathbox authors x MSC class ----
+// A section counts once in each distinct class of its codes, so a row's cells can
+// add up to more than its total.
+function peopleRows() {
+  const rows = [];
+  full.each(n => {
+    if (!/^Mathbox for\s/i.test(n.data.name)) return;
+    const row = { node: n, name: displayName(n.data.name), total: 0, cells: new Map() };
+    for (const leaf of n.leaves()) {
+      const v = leafVal(leaf.data);
+      if (!v) continue;
+      row.total += v;
+      const classes = new Set((MSC.sections?.[leaf.data.line] || []).map(c => c.slice(0, 2)));
+      for (const c of classes.size ? classes : ["?"]) {
+        if (!row.cells.has(c)) row.cells.set(c, { v: 0, leaves: [] });
+        const cell = row.cells.get(c);
+        cell.v += v; cell.leaves.push(leaf);
+      }
+    }
+    if (row.total) rows.push(row);
+  });
+  return rows;
+}
+function className(c) {
+  const n = (TREES.msc.children || []).find(n => n.data.code === c);
+  return n ? n.data.name.replace(/^\d\d\s+/, "") : "Unclassified";
+}
+const metricUnit = () => ({ all: "statements", p: "theorems ($p)", a: "axioms/definitions ($a)",
+                            defs: "definitions", count: "sections" })[state.metric];
+const shortNum = v => v < 1000 ? String(v) : (v / 1000).toFixed(1) + "k";
+function renderPeople() {
+  hideTip();
+  const rows = peopleRows();
+  const classes = [...new Set(rows.flatMap(r => [...r.cells.keys()]))].sort((a, b) => (a === "?") - (b === "?") || d3.ascending(a, b));
+  if (state.peopleSort && !classes.includes(state.peopleSort)) state.peopleSort = null;
+  const by = state.peopleSort, val = r => by ? r.cells.get(by)?.v || 0 : r.total;
+  rows.sort((a, b) => val(b) - val(a) || b.total - a.total || d3.ascending(a.name, b.name));
+  d3.select("#crumbs").html("").append("span")
+    .text(`${rows.length} mathbox authors × MSC class, in ${metricUnit()}` +
+      (by ? ` · sorted by ${by} ${className(by)}` : "") + " · work already moved to the main part of set.mm is not credited");
+  const max = d3.max(rows, r => d3.max([...r.cells.values()], c => c.v)) || 1;
+  const shade = v => 0.08 + 0.92 * Math.log1p(v) / Math.log1p(max);
+  const box = d3.select("#people"), at = [box.node().scrollLeft, box.node().scrollTop];
+  const table = box.html("").append("table");
+  const head = table.append("thead").append("tr");
+  const sortBy = c => () => { state.peopleSort = c; renderPeople(); };
+  head.append("th").attr("class", "who").attr("scope", "col").text("Author");
+  head.append("th").attr("class", "sum").attr("scope", "col").attr("aria-sort", by ? null : "descending")
+    .append("button").attr("class", by ? null : "on").attr("title", "Sort by total").text("Total").on("click", sortBy(null));
+  for (const c of classes) head.append("th").attr("scope", "col").attr("aria-sort", by === c ? "descending" : null)
+    .append("button").attr("class", by === c ? "on" : null)
+    .attr("title", `${c} ${className(c)} — sort authors by this area`).text(`${c} ${clip(className(c), 26)}`).on("click", sortBy(c));
+  const tr = table.append("tbody").selectAll("tr").data(rows).join("tr");
+  tr.append("th").attr("class", "who").attr("scope", "row").append("button").text(r => r.name)
+    .attr("title", "Show this mathbox in the set.mm view").on("click", (ev, r) => showArea(r.node));
+  tr.append("td").attr("class", "sum").text(r => fmt(r.total));
+  tr.each(function (r) {
+    for (const c of classes) {
+      const cell = r.cells.get(c), td = d3.select(this).append("td");
+      if (!cell) continue;
+      const s = shade(cell.v), label = `${r.name} — ${c} ${className(c)}: ${fmt(cell.v)} ${metricUnit()}`;
+      td.append("button").datum({ name: r.name, cls: c }).attr("class", "cell").attr("title", label).attr("aria-label", label)
+        .style("background", d3.interpolateBlues(s)).style("color", s > 0.55 ? "#fff" : "#222")
+        .text(shortNum(cell.v)).on("click", (ev, d) => { state.panel = null; state.cell = d; showPanel(); markCell(); });
+    }
+  });
+  if (!rows.length) box.append("div").attr("class", "empty").text("No mathbox statements for this metric.");
+  box.node().scrollLeft = at[0]; box.node().scrollTop = at[1];
+  if (state.cell) fillCell();
+  markCell();
+}
+function markCell() {
+  d3.selectAll("#people .cell").classed("sel", d => !!state.cell && d.name === state.cell.name && d.cls === state.cell.cls);
+}
+// Leave Contributors with `node` (a set.mm area) in focus.
+function showArea(node) {
+  setHier("setmm", false);
+  state.focus = node; state.sel = null;
+  render(true);
+}
+// Panel for one heatmap cell: that author's sections in that class.
+function fillCell() {
+  const { name, cls } = state.cell, q = d3.select("#p-filter").property("value").trim().toLowerCase();
+  const row = peopleRows().find(r => r.name === name), all = row?.cells.get(cls)?.leaves || [];
+  const title = l => l.ancestors().reverse().slice(row.node.depth + 1).map(n => n.data.name).join(" › ") || "(whole mathbox)";
+  const leaves = all.filter(l => !q || title(l).toLowerCase().includes(q))
+    .sort((a, b) => leafVal(b.data) - leafVal(a.data));
+  d3.select("#p-title").text(name);
+  d3.select("#p-sub").text(`${cls} ${className(cls)} — ${all.length} section${all.length === 1 ? "" : "s"}, ` +
+    `${fmt(d3.sum(all, l => leafVal(l.data)))} ${metricUnit()}`);
+  const list = d3.select("#p-list").html("");
+  if (!leaves.length) { list.append("div").attr("class", "empty").text(q ? "No match." : "Nothing here in this snapshot."); return; }
+  for (const l of leaves) {
+    const def = list.append("div").attr("class", "def");
+    def.append("button").attr("class", "area").attr("title", "Show in set.mm view").text(title(l)).on("click", () => jumpTo("setmm", l));
+    const codes = MSC.sections?.[l.data.line] || [];
+    def.append("div").attr("class", "meta").text(`${fmt(leafVal(l.data))} ${metricUnit()}` + (codes.length ? " · " + codes.join(", ") : ""));
+  }
+}
+
 function clip(s, n) { return s.length <= n ? s : s.slice(0, Math.max(1, n - 1)) + "…"; }
 
 // Controls
 function setHier(h, rerender = true) {
+  const mode = h, people = h === "people";
+  if (people) h = "setmm";
+  if (people !== state.people) {
+    if (state.panel || state.cell) closePanel();
+    state.people = people;
+    d3.select("body").classed("people", people);
+    d3.selectAll("#hier button").classed("on", function () { return this.dataset.h === mode; });
+    if (h === state.hier) { if (rerender) render(true); return; }
+  }
   if (h === state.hier) return;
   stopPlayback();
   timeline.request++;
@@ -455,7 +571,7 @@ function setHier(h, rerender = true) {
   if (state.panel) closePanel();
   state.hier = h; state.focus = state.saved[h]; state.sel = null;
   if (timeline.ready) installDataset(h === "msc" ? timeline.latest : timeline.current);
-  d3.selectAll("#hier button").classed("on", function () { return this.dataset.h === h; });
+  d3.selectAll("#hier button").classed("on", function () { return this.dataset.h === mode; });
   d3.select("#metric-l").attr("title", h === "msc"
     ? "MSC view: $p/$a are counted per set.mm section, so a section with two codes counts in both" : null);
   updateTimeline();
@@ -480,10 +596,11 @@ d3.select("#metric").on("change", function () { state.metric = this.value; rende
 svg.on("click", () => { if (state.focus.parent) { state.focus = state.focus.parent; render(true); } });
 addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") { if (e.key === "Escape") e.target.blur(); return; }
+  if (state.people) { if (e.key === "Escape" && state.cell) closePanel(); return; }
   if (e.key === "Escape" && state.panel && state.focus.height !== 1) { closePanel(); return; }
   if ((e.key === "Backspace" || e.key === "Escape") && state.focus.parent) { state.focus = state.focus.parent; render(true); }
 });
-addEventListener("resize", () => render(false));
+addEventListener("resize", () => { if (!state.people) render(false); });
 
 // Monthly history is independent of MSC, which always uses the latest source.
 const timeline = { ready: false, manifest: null, index: 0, requested: 0, current: null, latest: null,
@@ -551,6 +668,7 @@ function fillChanges() {
     count++;
     add(`New ${L.name}: ${t.title} (${t.label})`, () => {
       stopPlayback();
+      setHier("setmm", false);
       const leaf = setmmLeaf.get(t.line);
       if (leaf) { state.focus = leaf.parent || leaf; state.sel = leaf; render(true); openPanel(leaf); highlight(); }
     });
@@ -564,7 +682,7 @@ function fillChanges() {
     const c = node.data.change;
     const text = `${c.new ? "New area · " : ""}${pathOf(node).join(" › ")}: ${signed(c.delta)} statements` +
       ` (${c.added} added, ${c.removed} removed${c.movedIn || c.movedOut ? `, ${c.movedIn} moved in, ${c.movedOut} moved out` : ""})`;
-    add(text, () => { stopPlayback(); state.focus = node.parent || node; state.sel = node; render(true); openPanel(node); highlight(); });
+    add(text, () => { stopPlayback(); setHier("setmm", false); state.focus = node.parent || node; state.sel = node; render(true); openPanel(node); highlight(); });
   }
   for (const node of timeline.current.removedSections || []) {
     count++;

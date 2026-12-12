@@ -71,6 +71,17 @@ Snapshots report contents, not independent proof verification results.
 Use `?month=2026-03` to link to a selected month. Playback advances monthly every
 three seconds and stops at the last snapshot.
 
+## Contributors
+
+The Contributors view is a heatmap of mathbox authors (rows) by two-digit MSC class
+(columns), for the selected month and size metric. Click a column to rank authors in
+that area, a cell to list the sections behind it, or a name to open that mathbox.
+
+Classes come from the section rules in `msc-map.toml` (`msc.sections` in the data);
+per-definition overrides are not applied. A section with codes in several classes
+counts in each, so cells can add up to more than the row total. Only mathboxes are
+counted: work already moved to the main part of set.mm is not credited.
+
 ## Checks
 
 ```sh

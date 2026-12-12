@@ -291,7 +291,9 @@ def build_msc(root, defs, here, out, theorems=frozenset()):
         else: t.pop("children")
         return t
     finish(tree)
+    # sections: leaf header line -> codes, for views that keep the set.mm area (Contributors).
     data = {"tree": tree, "byLabel": assign,
+            "sections": {str(line): cs for line, cs in sec_by_line.items() if cs},
             "names": {c: n for c, n in names.items() if any(c in v for v in assign.values())}}
     Path(out).write_text("window.SETMM_MSC = " + json.dumps(data, separators=(",", ":")) + ";\n")
     n_multi = sum(len(v) > 1 for v in assign.values())

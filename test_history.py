@@ -88,6 +88,8 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(history.totals(tree, data["defs"]), entry["stats"])
                 leaves = {str(n["line"]): n for n in all_nodes if "children" not in n}
                 self.assertTrue(set(data["defs"]).issubset(leaves))
+                self.assertTrue(data["msc"]["sections"])
+                self.assertTrue(set(data["msc"]["sections"]).issubset(leaves))
                 for theorem in data["mm100"]["theorems"] + data["highlights"]["theorems"]:
                     self.assertIn(str(theorem["line"]), leaves)
                 if previous:

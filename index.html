@@ -111,6 +111,24 @@
   @keyframes area-pulse { 0%,35% { opacity:1; stroke-width:5; } 100% { opacity:0; stroke-width:2; } }
   @keyframes theorem-pulse { 0%,40% { stroke-width:4; } 100% { stroke-width:2; } }
   @media (prefers-reduced-motion: reduce) { .change-ring, .pill.fresh .badgebg { animation:none; } aside { transition:none; } }
+  /* Contributors heatmap */
+  #people { display:none; position:absolute; inset:0; overflow:auto; }
+  .people #people { display:block; }
+  .people #chart, .people #chart-empty, .people #view, .people #depth-l, .people #lists,
+  .people #remlist, .people .hint, .people #change-key { display:none; }
+  #people table { border-collapse:separate; border-spacing:1px; }
+  #people th, #people td { padding:0; font-weight:400; }
+  #people button, aside .area { font:inherit; border:0; background:none; padding:0; cursor:pointer; text-align:left; }
+  #people thead th { position:sticky; top:0; z-index:2; background:var(--bg); vertical-align:bottom; }
+  #people thead button { writing-mode:vertical-rl; transform:rotate(180deg); white-space:nowrap; font-size:11px;
+                         padding:4px; margin:auto; display:block; }
+  #people thead button.on { font-weight:700; }
+  #people .who { position:sticky; left:0; z-index:1; background:var(--bg); text-align:left; white-space:nowrap; padding:0 8px 0 12px; }
+  #people thead .who { z-index:3; padding-bottom:4px; }
+  #people .who button, aside .area { color:#0b62c4; } #people .who button:hover, aside .area:hover { text-decoration:underline; }
+  #people .sum { text-align:right; padding:0 6px; color:var(--muted); }
+  #people .cell { display:block; width:30px; height:20px; text-align:center; font-size:10px; }
+  #people .cell:hover, #people .cell.sel { outline:2px solid #000; }
   @media (max-width:700px) {
     aside.open { width:min(440px, 85vw); flex-shrink:0; }
     aside .hd, aside .list { min-width:0; }
@@ -122,12 +140,12 @@
 <header>
   <h1>set.mm map</h1>
   <div class="seg" id="hier">
-    <button data-h="setmm" class="on" title="set.mm parts / chapters / sections">set.mm</button><button data-h="msc" title="Definitions grouped by MSC 2020 code (draft mapping)">MSC</button>
+    <button data-h="setmm" class="on" title="set.mm parts / chapters / sections">set.mm</button><button data-h="msc" title="Definitions grouped by MSC 2020 code (draft mapping)">MSC</button><button data-h="people" title="Who covers which areas: mathbox authors by MSC class">Contributors</button>
   </div>
   <div class="seg" id="view">
     <button data-v="pack" class="on">Circle pack</button><button data-v="treemap">Treemap</button>
   </div>
-  <label>Depth <select id="depth"></select></label>
+  <label id="depth-l">Depth <select id="depth"></select></label>
   <label id="metric-l">Size by
     <select id="metric">
       <option value="all">$p + $a</option>
@@ -156,7 +174,7 @@
 </section>
 <div id="crumbs"></div>
 <div id="body">
-  <main><svg id="chart"></svg><div id="chart-empty" hidden>No statements for this size metric in this area. Choose another metric or go up a level.</div></main>
+  <main><svg id="chart"></svg><div id="people"></div><div id="chart-empty" hidden>No statements for this size metric in this area. Choose another metric or go up a level.</div></main>
   <aside id="panel">
     <div class="hd">
       <div class="row"><h2 id="p-title"></h2><button class="close" title="Close">×</button></div>
